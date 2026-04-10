@@ -1,0 +1,6 @@
+export const SLOT_DURATION_MINUTES = 30
+export const MIN_BOOKING_DURATION_MINUTES = 30
+export const MAX_BOOKING_DURATION_MINUTES = 240
+
+export const OPENING_HOUR = 7
+export const CLOSING_HOUR = 22
