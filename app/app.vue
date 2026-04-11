@@ -3,5 +3,5 @@
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
-  <UNotifications />
+  <UToaster />
 </template>

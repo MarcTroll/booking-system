@@ -19,22 +19,23 @@ export default defineNuxtConfig({
     defaultProvider: 'zitadel',
     providers: {
       zitadel: {
-        clientId: '',
+        clientId: process.env.NUXT_OIDC_PROVIDERS_ZITADEL_CLIENT_ID || '',
+        clientSecret: '',
         redirectUri: 'http://localhost:3000/auth/zitadel/callback',
-        baseUrl: '',
-        audience: '',
+        baseUrl: process.env.NUXT_OIDC_PROVIDERS_ZITADEL_BASE_URL || '',
+        audience: process.env.NUXT_OIDC_PROVIDERS_ZITADEL_AUDIENCE || '',
         logoutRedirectUri: 'http://localhost:3000',
       },
     },
     middleware: {
       globalMiddlewareEnabled: true,
-      customLoginPage: '/login',
+      customLoginPage: true,
     },
   },
 
   runtimeConfig: {
-    databaseUrl: '',
-    externalMembersApiUrl: '',
+    databaseUrl: process.env.NUXT_DATABASE_URL || '',
+    externalMembersApiUrl: process.env.NUXT_EXTERNAL_MEMBERS_API_URL || '',
   },
 
   nitro: {
@@ -49,4 +50,13 @@ export default defineNuxtConfig({
   lucide: {
     namePrefix: 'Icon',
   },
+
+  vite: {
+    optimizeDeps: {
+      include: [
+        '@vue/devtools-core',
+        '@vue/devtools-kit',
+      ]
+    }
+  }
 })

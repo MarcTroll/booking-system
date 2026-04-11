@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { user, isAdmin } = useUserRole()
+const { logout } = useOidcAuth()
 
 const userMenuItems = computed(() => {
   const items: any[][] = [
@@ -18,7 +19,7 @@ const userMenuItems = computed(() => {
   }
 
   items.push([
-    { label: 'Abmelden', icon: 'i-lucide-log-out', click: () => navigateTo('/auth/zitadel/logout') },
+    { label: 'Abmelden', icon: 'i-lucide-log-out', click: () => logout() },
   ])
 
   return items

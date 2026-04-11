@@ -1,18 +1,16 @@
 import type { H3Event } from 'h3'
 import { eq } from 'drizzle-orm'
+import { requireUserSession } from 'nuxt-oidc-auth/runtime/server/utils/session.js'
 import { users } from '../database/schema'
 import { useDB } from '../database'
 
-// getUserSession is auto-imported by nuxt-oidc-auth at runtime
-declare function getUserSession(event: H3Event, options?: any): Promise<any>
-
 export async function requireUser(event: H3Event) {
-  const session = await getUserSession(event)
-  if (!session?.user) {
+  const session = await requireUserSession(event)
+  if (!session?.userInfo) {
     throw createError({ statusCode: 401, message: 'Authentication required' })
   }
 
-  const claims = session.user as Record<string, any>
+  const claims = session.userInfo as Record<string, any>
 
   const db = useDB()
   const user = await db.query.users.findFirst({

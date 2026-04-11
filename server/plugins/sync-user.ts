@@ -1,18 +1,29 @@
 import { eq } from 'drizzle-orm'
+import { getUserSession } from 'nuxt-oidc-auth/runtime/server/utils/session.js'
 import { users, profiles } from '../database/schema'
 import { useDB } from '../database'
+
+// Zitadel sends project roles as: { "urn:zitadel:iam:org:project:roles": { "admin": { ... } } }
+function extractZitadelRole(userInfo: Record<string, unknown>): 'admin' | 'user' {
+  const rolesKey = Object.keys(userInfo).find(k => k.includes('roles'))
+  if (!rolesKey) return 'user'
+  const roles = userInfo[rolesKey] as Record<string, unknown> | undefined
+  if (roles && 'admin' in roles) return 'admin'
+  return 'user'
+}
 
 export default defineNitroPlugin((nitroApp) => {
   // Hook into OIDC session creation to sync user to database
   nitroApp.hooks.hook('oidc:login' as any, async (event: any) => {
     const session = await getUserSession(event)
-    if (!session?.user) return
+    if (!session?.userInfo) return
 
     const db = useDB()
-    const claims = session.user as Record<string, any>
+    const claims = session.userInfo as Record<string, any>
     const sub = claims.sub as string
     const email = (claims.email as string) || ''
     const displayName = (claims.name as string) || (claims.preferred_username as string) || email
+    const role = extractZitadelRole(claims)
 
     // Upsert user
     const existingUser = await db.query.users.findFirst({
@@ -23,12 +34,12 @@ export default defineNitroPlugin((nitroApp) => {
 
     if (existingUser) {
       await db.update(users)
-        .set({ email, displayName, updatedAt: new Date() })
+        .set({ email, displayName, role, updatedAt: new Date() })
         .where(eq(users.id, existingUser.id))
       userId = existingUser.id
     } else {
       const [newUser] = await db.insert(users)
-        .values({ oidcSubject: sub, email, displayName })
+        .values({ oidcSubject: sub, email, displayName, role })
         .returning({ id: users.id })
       userId = newUser.id
     }
