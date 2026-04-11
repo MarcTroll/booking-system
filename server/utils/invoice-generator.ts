@@ -17,8 +17,12 @@ export async function generateInvoice(ctx: InvoiceContext) {
   const { db, bookingId, date, startTime, endTime, players, accessories, courtId } = ctx
 
   // Calculate duration in hours
-  const [startH, startM] = startTime.split(':').map(Number)
-  const [endH, endM] = endTime.split(':').map(Number)
+  const startParts = startTime.split(':').map(Number)
+  const endParts = endTime.split(':').map(Number)
+  const startH = startParts[0] ?? 0
+  const startM = startParts[1] ?? 0
+  const endH = endParts[0] ?? 0
+  const endM = endParts[1] ?? 0
   const durationHours = (endH * 60 + endM - startH * 60 - startM) / 60
 
   if (durationHours <= 0) return null

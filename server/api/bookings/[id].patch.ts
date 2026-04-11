@@ -37,7 +37,7 @@ export default defineEventHandler(async (event) => {
 
   // If scope is 'future', also update future series children
   if (data.scope === 'future' && booking.recurrenceRule) {
-    const today = new Date().toISOString().split('T')[0]
+    const today = new Date().toISOString().split('T')[0]!
     await db.update(bookings)
       .set(updateData)
       .where(

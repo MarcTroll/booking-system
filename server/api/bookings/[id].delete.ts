@@ -37,7 +37,7 @@ export default defineEventHandler(async (event) => {
   // Handle series cancellation
   if (scope === 'future' && (booking.recurrenceRule || booking.seriesId === null)) {
     const seriesParentId = booking.seriesId || id
-    const today = new Date().toISOString().split('T')[0]
+    const today = new Date().toISOString().split('T')[0]!
 
     // Get all future children
     const futureChildren = await db

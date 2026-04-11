@@ -2,7 +2,7 @@ import { and, eq, sql } from 'drizzle-orm'
 import { bookings, bookingPlayers, bookingAccessories, accessories } from '../../database/schema'
 import { useDB } from '../../database'
 import { createBookingSchema } from '../../utils/validation/booking'
-import { expandRecurrence } from '../../utils/recurrence'
+import { expandRecurrence } from '~~/shared/utils/recurrence'
 import { generateInvoice } from '../../utils/invoice-generator'
 
 export default defineEventHandler(async (event) => {
@@ -78,7 +78,7 @@ export default defineEventHandler(async (event) => {
     : null
 
   // Create the booking (series parent if recurring)
-  const [parentBooking] = await db.insert(bookings).values({
+  const result = await db.insert(bookings).values({
     courtId: data.courtId || null,
     bookedById: user.id,
     date: data.date,
@@ -87,6 +87,7 @@ export default defineEventHandler(async (event) => {
     notes: data.notes || null,
     recurrenceRule,
   }).returning()
+  const parentBooking = result[0]!
 
   // Insert players for parent
   await insertBookingPlayers(db, parentBooking.id, data.players)
@@ -139,7 +140,7 @@ export default defineEventHandler(async (event) => {
 
       if (hasConflict) continue // Skip conflicting dates
 
-      const [childBooking] = await db.insert(bookings).values({
+      const childResult = await db.insert(bookings).values({
         courtId: data.courtId || null,
         bookedById: user.id,
         date: childDate,
@@ -148,6 +149,7 @@ export default defineEventHandler(async (event) => {
         notes: data.notes || null,
         seriesId: parentBooking.id,
       }).returning()
+      const childBooking = childResult[0]!
 
       await insertBookingPlayers(db, childBooking.id, data.players)
 

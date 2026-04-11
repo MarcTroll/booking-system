@@ -2,6 +2,13 @@ import { and, eq, gte, lte, sql, count, sum } from 'drizzle-orm'
 import { bookings, invoices } from '../../database/schema'
 import { useDB } from '../../database'
 
+function toDateStr(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
 export default defineEventHandler(async (event) => {
   await requireAdmin(event)
   const db = useDB()
@@ -15,10 +22,9 @@ export default defineEventHandler(async (event) => {
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
   const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0)
 
-  const weekStr = startOfWeek.toISOString().split('T')[0]
-  const weekEndStr = endOfWeek.toISOString().split('T')[0]
-  const monthStr = startOfMonth.toISOString().split('T')[0]
-  const monthEndStr = endOfMonth.toISOString().split('T')[0]
+  const weekStr = toDateStr(startOfWeek)
+  const weekEndStr = toDateStr(endOfWeek)
+  const todayStr = toDateStr(now)
 
   // Bookings this week
   const [weekBookings] = await db
@@ -51,7 +57,6 @@ export default defineEventHandler(async (event) => {
     .where(eq(invoices.status, 'open'))
 
   // Today's bookings
-  const todayStr = now.toISOString().split('T')[0]
   const [todayBookings] = await db
     .select({ count: count() })
     .from(bookings)
@@ -63,10 +68,10 @@ export default defineEventHandler(async (event) => {
     )
 
   return {
-    bookingsThisWeek: weekBookings.count,
-    revenueThisMonth: monthRevenue.total || '0',
-    outstandingInvoicesCount: outstandingInvoices.count,
-    outstandingInvoicesTotal: outstandingInvoices.total || '0',
-    bookingsToday: todayBookings.count,
+    bookingsThisWeek: weekBookings?.count ?? 0,
+    revenueThisMonth: monthRevenue?.total || '0',
+    outstandingInvoicesCount: outstandingInvoices?.count ?? 0,
+    outstandingInvoicesTotal: outstandingInvoices?.total || '0',
+    bookingsToday: todayBookings?.count ?? 0,
   }
 })

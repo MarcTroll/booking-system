@@ -3,15 +3,20 @@ import { eq } from 'drizzle-orm'
 import { users } from '../database/schema'
 import { useDB } from '../database'
 
+// getUserSession is auto-imported by nuxt-oidc-auth at runtime
+declare function getUserSession(event: H3Event, options?: any): Promise<any>
+
 export async function requireUser(event: H3Event) {
   const session = await getUserSession(event)
   if (!session?.user) {
     throw createError({ statusCode: 401, message: 'Authentication required' })
   }
 
+  const claims = session.user as Record<string, any>
+
   const db = useDB()
   const user = await db.query.users.findFirst({
-    where: eq(users.oidcSubject, session.user.sub as string),
+    where: eq(users.oidcSubject, claims.sub as string),
   })
 
   if (!user) {
